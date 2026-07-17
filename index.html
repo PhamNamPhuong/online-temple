@@ -1,0 +1,1915 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeeee9">
+  <meta name="description" content="Online Temple — a quiet digital ritual space for pausing, reflecting, and returning.">
+  <title>Online Temple — Không Gian Nghi Lễ Số</title>
+
+  <style>
+    /* ================================================================
+       ONLINE TEMPLE — visual system
+       Everything is kept in this file so the project works offline.
+       ================================================================ */
+    /* Local typography: both fonts are stored in asset/font for offline use. */
+    @font-face {
+      font-family: "Temple Serif";
+      src: url("asset/font/Excalifont.otf") format("opentype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Temple Sans";
+      src: url("asset/font/ganh.otf") format("opentype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #eeeee9;
+      --paper-light: #f7f6f1;
+      --ink: #141513;
+      --muted: #696a64;
+      --line: rgba(20, 21, 19, 0.18);
+      --jade: #a4e2cf;
+      --cyan: #9ed9e9;
+      --pink: #f0a8c7;
+      --amber: #efbd77;
+      --gold: #c99e59;
+      --serif: "Temple Serif", Georgia, "Times New Roman", serif;
+      --sans: "Temple Sans", "Segoe UI", Arial, sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+      background: var(--paper);
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      opacity: .15;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    ::selection { color: #fff; background: #262824; }
+
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid #176f69;
+      outline-offset: 5px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 200;
+      padding: 12px 18px;
+      color: #fff;
+      background: #111;
+      text-decoration: none;
+      transform: translateY(-150%);
+      transition: transform .25s;
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    .section {
+      position: relative;
+      min-height: 100svh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      isolation: isolate;
+    }
+
+    .section-kicker {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: .65rem;
+      font-weight: 650;
+      letter-spacing: .24em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(3.7rem, 7.8vw, 8.5rem);
+      font-weight: 400;
+      letter-spacing: -.07em;
+      line-height: .78;
+      white-space: nowrap;
+      word-break: keep-all;
+    }
+
+    .section-title .accent {
+      display: block;
+      margin-left: .58em;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .section-intro {
+      max-width: 32rem;
+      margin: 30px 0 0;
+      color: #555750;
+      font-family: var(--serif);
+      font-size: clamp(1rem, 1.35vw, 1.25rem);
+      line-height: 1.7;
+    }
+
+    .action-button {
+      position: relative;
+      display: inline-flex;
+      min-width: 168px;
+      min-height: 50px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      padding: 0 18px;
+      overflow: hidden;
+      border: 1px solid rgba(20, 21, 19, .45);
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: .69rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: color .35s, border-color .35s, transform .35s var(--ease);
+    }
+
+    .action-button::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--ink);
+      transform: translateY(102%);
+      transition: transform .45s var(--ease);
+    }
+
+    .action-button::after {
+      content: "↗";
+      font-size: 1rem;
+      font-weight: 400;
+    }
+
+    .action-button:hover { color: #fff; border-color: var(--ink); }
+    .action-button:hover::before { transform: translateY(0); }
+    .action-button:active { transform: scale(.97); }
+
+    .back-link {
+      position: absolute;
+      top: 32px;
+      right: 42px;
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(20, 21, 19, .65);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .back-link::before { content: "↑"; font-size: .9rem; transition: transform .3s; }
+    .back-link:hover::before { transform: translateY(-4px); }
+
+    /* Fixed navigation / ritual progress */
+    .temple-rail {
+      position: fixed;
+      top: 50%;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px;
+      border: 1px solid rgba(20, 21, 19, .12);
+      background: rgba(247, 246, 241, .62);
+      backdrop-filter: blur(14px);
+      transform: translateY(-50%);
+    }
+
+    .rail-mark {
+      width: 4px;
+      height: 4px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(20, 21, 19, .35);
+      transition: height .35s, border-radius .35s, background .35s;
+    }
+
+    .rail-mark.active { height: 25px; border-radius: 4px; background: #151613; }
+    .rail-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+    /* ================================================================
+       00 — TEMPLE THRESHOLD / LANDING
+       ================================================================ */
+    .hero {
+      min-height: 100svh;
+      padding: 28px 46px 32px;
+      background:
+        radial-gradient(circle at 42% 45%, rgba(255,255,255,.9), transparent 42%),
+        var(--paper);
+    }
+
+    .hero-header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .seal {
+      display: grid;
+      width: 49px;
+      height: 49px;
+      place-items: center;
+      border: 1px solid rgba(20, 21, 19, .62);
+      border-radius: 50%;
+      font-family: var(--serif);
+      font-size: .94rem;
+      letter-spacing: -.1em;
+      line-height: .9;
+    }
+
+    .temple-id { display: flex; align-items: center; gap: 15px; }
+    .temple-name { font-family: var(--serif); font-size: .9rem; letter-spacing: .08em; }
+    .temple-sub { margin-top: 4px; color: var(--muted); font-size: .55rem; letter-spacing: .2em; text-transform: uppercase; }
+
+    .hero-coordinate {
+      color: #777871;
+      font-size: .56rem;
+      letter-spacing: .2em;
+      line-height: 1.8;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .hero-body {
+      display: grid;
+      min-height: calc(100svh - 110px);
+      grid-template-columns: minmax(520px, 1.38fr) minmax(330px, .72fr);
+      align-items: stretch;
+    }
+
+    .ritual-nav {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      max-width: 890px;
+      grid-template-columns: repeat(4, 1fr);
+      align-self: center;
+      padding: 20px 0 30px 5vw;
+    }
+
+    .ritual-link {
+      position: relative;
+      display: flex;
+      min-height: 410px;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid var(--line);
+      color: var(--ink);
+      text-decoration: none;
+      transition: opacity .5s var(--ease), transform .55s var(--ease);
+    }
+
+    .ritual-link:last-child { border-right: 1px solid var(--line); }
+    .ritual-nav:hover .ritual-link:not(:hover) { opacity: .22; }
+    .ritual-link:hover { transform: translateY(-9px); }
+
+    .vertical-copy {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      writing-mode: vertical-rl;
+    }
+
+    .vertical-copy h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(2.7rem, 4.2vw, 4.9rem);
+      font-weight: 400;
+      letter-spacing: .02em;
+      line-height: .9;
+      white-space: nowrap;
+      word-break: keep-all;
+      transition: transform .55s var(--ease), font-size .55s var(--ease);
+    }
+
+    .ritual-link:hover .vertical-copy h2 { transform: scale(.82); }
+
+    .english-label {
+      padding-top: 6px;
+      color: #54564f;
+      font-size: .59rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .micro-label {
+      max-height: 145px;
+      color: #8c8d86;
+      font-family: var(--serif);
+      font-size: .61rem;
+      letter-spacing: .12em;
+      line-height: 1.65;
+    }
+
+    .ritual-number {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      z-index: 3;
+      color: #777972;
+      font-family: var(--serif);
+      font-size: .65rem;
+      letter-spacing: .13em;
+      transform: translateX(-50%);
+    }
+
+    /* Translucent cards revealed behind each landing label */
+    .nav-visual {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 175px;
+      height: 260px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 90px 90px 14px 14px;
+      opacity: 0;
+      box-shadow: 0 30px 65px rgba(71, 84, 78, .2), inset 0 0 40px rgba(255,255,255,.45);
+      transform: translate(-50%, -43%) scale(.75) rotate(-4deg);
+      transition: opacity .45s, transform .65s var(--ease);
+    }
+
+    .nav-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,.55), transparent 38%, rgba(255,255,255,.16));
+      mix-blend-mode: screen;
+    }
+
+    .ritual-link:hover .nav-visual { opacity: .76; transform: translate(-50%, -50%) scale(1) rotate(-4deg); }
+    .visual-incense { background: radial-gradient(circle at 25% 23%, #ffe2ad, transparent 23%), linear-gradient(155deg, rgba(245,157,183,.84), rgba(241,202,134,.52) 48%, rgba(165,225,212,.85)); }
+    .visual-fortune { background: radial-gradient(circle at 70% 20%, #fff5c9, transparent 22%), linear-gradient(160deg, rgba(158,221,233,.9), rgba(167,218,187,.56) 55%, rgba(239,174,203,.8)); transform: translate(-50%, -43%) scale(.75) rotate(3deg); }
+    .ritual-link:hover .visual-fortune { transform: translate(-50%, -50%) scale(1) rotate(3deg); }
+    .visual-meaning { background: radial-gradient(circle at 30% 32%, rgba(255,255,255,.9), transparent 16%), linear-gradient(145deg, rgba(240,168,199,.84), rgba(193,186,232,.6) 50%, rgba(239,189,119,.78)); }
+    .visual-listen { background: radial-gradient(circle at 66% 28%, rgba(255,240,195,.9), transparent 16%), linear-gradient(145deg, rgba(100,132,123,.8), rgba(160,221,204,.7) 55%, rgba(125,177,192,.84)); transform: translate(-50%, -43%) scale(.75) rotate(4deg); }
+    .ritual-link:hover .visual-listen { transform: translate(-50%, -50%) scale(1) rotate(4deg); }
+
+    .visual-glyph {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      color: rgba(30, 31, 29, .62);
+      font-family: var(--serif);
+      font-size: 5.8rem;
+      font-weight: 400;
+      transform: translate(-50%, -50%);
+    }
+
+    .stones-zone {
+      position: relative;
+      min-height: 560px;
+    }
+
+    .stone-sun {
+      position: absolute;
+      top: 16%;
+      right: 2%;
+      width: 31vw;
+      max-width: 460px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.88), rgba(255,255,255,.28) 50%, transparent 70%);
+      filter: blur(4px);
+    }
+
+    .stones {
+      position: absolute;
+      right: max(3vw, 32px);
+      bottom: 0;
+      width: min(34vw, 480px);
+      height: min(75vh, 670px);
+      filter: drop-shadow(0 25px 25px rgba(20,20,18,.15));
+    }
+
+    .stone {
+      position: absolute;
+      left: 50%;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 48% 52% 47% 53% / 55% 50% 50% 45%;
+      background:
+        radial-gradient(ellipse at 18% 108%, rgba(0,0,0,.94), transparent 60%),
+        radial-gradient(ellipse at 72% -12%, rgba(255,255,255,.25), transparent 48%),
+        linear-gradient(168deg, var(--stone-light), var(--stone-mid) 48%, var(--stone-dark) 100%);
+      box-shadow: inset -16px -18px 30px rgba(0,0,0,.32), inset 12px 9px 18px rgba(255,255,255,.12), 0 18px 16px rgba(17,18,16,.2);
+      transform: translateX(-50%);
+    }
+
+    /* Fine matte grain softens the gradient without using an image asset. */
+    .stone::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: .46;
+      background:
+        repeating-radial-gradient(circle at 18% 27%, rgba(255,255,255,.18) 0 .4px, rgba(0,0,0,.2) .65px 1px, transparent 1.15px 2px);
+      background-size: 3px 3px;
+      mix-blend-mode: soft-light;
+    }
+
+    .stone-1 { --stone-light: #454743; --stone-mid: #222421; --stone-dark: #050605; bottom: -7%; width: 106%; height: 22%; transform: translateX(-50%) rotate(-1deg); }
+    .stone-2 { --stone-light: #565854; --stone-mid: #30322f; --stone-dark: #0d0f0d; bottom: 13%; width: 84%; height: 19%; transform: translateX(-48%) rotate(3deg); }
+    .stone-3 { --stone-light: #686a66; --stone-mid: #3d3f3c; --stone-dark: #171917; bottom: 30%; width: 71%; height: 20%; transform: translateX(-55%) rotate(-5deg); }
+    .stone-4 { --stone-light: #777975; --stone-mid: #4b4d49; --stone-dark: #222421; bottom: 49%; width: 55%; height: 12%; transform: translateX(-42%) rotate(2deg); }
+    .stone-5 { --stone-light: #898b86; --stone-mid: #5a5c58; --stone-dark: #2d2f2c; bottom: 61%; width: 39%; height: 17%; transform: translateX(-57%) rotate(-7deg); }
+    .stone-6 { --stone-light: #9b9d98; --stone-mid: #696b67; --stone-dark: #393b38; bottom: 76%; width: 25%; height: 12%; transform: translateX(-40%) rotate(5deg); }
+
+    .hero-footnote {
+      position: absolute;
+      bottom: 28px;
+      left: 46px;
+      z-index: 12;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: #74766f;
+      font-size: .56rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .hero-footnote::before { content: ""; width: 36px; height: 1px; background: currentColor; }
+
+    /* ================================================================
+       01 — LIGHT INCENSE
+       ================================================================ */
+    .incense-section {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      align-items: center;
+      padding: 9vh 9vw;
+      background:
+        radial-gradient(circle at 82% 23%, rgba(255,255,255,.85), transparent 26%),
+        linear-gradient(120deg, #eee9e0 0%, #e7dcd2 55%, #d6c7c3 100%);
+    }
+
+    .incense-copy { position: relative; z-index: 5; }
+    .incense-copy .actions { display: flex; gap: 16px; align-items: center; margin-top: 36px; }
+
+    .reflection {
+      min-height: 1.4em;
+      margin: 24px 0 0;
+      color: #675a54;
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-style: italic;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .8s, transform .8s var(--ease);
+    }
+
+    .reflection.visible { opacity: 1; transform: translateY(0); }
+
+    .incense-stage {
+      position: relative;
+      height: min(82vh, 760px);
+      min-height: 540px;
+      perspective: 800px;
+    }
+
+    .incense-stage::before {
+      content: "";
+      position: absolute;
+      right: 4%;
+      bottom: 5%;
+      width: 82%;
+      height: 20%;
+      border-radius: 50%;
+      background: rgba(112, 66, 50, .2);
+      filter: blur(25px);
+      transform: rotate(-6deg);
+    }
+
+    .sun-column {
+      position: absolute;
+      top: -15%;
+      right: -7%;
+      width: 72%;
+      height: 105%;
+      background: linear-gradient(165deg, rgba(255,255,255,.72), rgba(249,205,151,.2) 40%, transparent 70%);
+      clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 90%);
+      filter: blur(6px);
+    }
+
+    .burner {
+      position: absolute;
+      left: 47%;
+      bottom: 14%;
+      width: min(25vw, 320px);
+      aspect-ratio: 1.18;
+      transform: translateX(-50%);
+    }
+
+    .burner-bowl {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 66%;
+      border: 1px solid rgba(255,255,255,.62);
+      border-radius: 15% 15% 45% 45% / 18% 18% 50% 50%;
+      background:
+        radial-gradient(circle at 35% 18%, rgba(255,255,255,.7), transparent 12%),
+        linear-gradient(145deg, rgba(245,153,181,.84), rgba(239,186,119,.76) 46%, rgba(116,211,194,.75));
+      box-shadow: inset 0 18px 30px rgba(255,255,255,.36), inset -20px -20px 45px rgba(182,79,111,.18), 0 38px 50px rgba(120,76,67,.24);
+      backdrop-filter: blur(4px);
+    }
+
+    .burner-bowl::before {
+      content: "";
+      position: absolute;
+      top: -9%;
+      left: 6%;
+      width: 88%;
+      height: 24%;
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, #4d4038 0 40%, #d99d83 43%, rgba(255,208,184,.86) 58%, rgba(230,151,177,.7) 73%);
+      box-shadow: inset 0 8px 12px rgba(255,255,255,.42);
+    }
+
+    .burner-bowl::after {
+      content: "";
+      position: absolute;
+      top: 32%;
+      left: 50%;
+      width: 42%;
+      height: 38%;
+      border: 1px solid rgba(255,255,255,.36);
+      border-radius: 50%;
+      opacity: .5;
+      transform: translateX(-50%);
+    }
+
+    .burner-foot { position: absolute; bottom: -4%; width: 18%; height: 17%; border-radius: 0 0 40% 40%; background: #da8fa4; filter: saturate(.75); }
+    .foot-a { left: 15%; transform: rotate(12deg); }
+    .foot-b { right: 15%; transform: rotate(-12deg); }
+
+    .incense-stick {
+      position: absolute;
+      bottom: 60%;
+      left: 50%;
+      width: 3px;
+      height: 42%;
+      border-radius: 4px;
+      background: linear-gradient(#a95d4d, #d8a374);
+      transform: translateX(-50%);
+    }
+
+    .ember {
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 8px;
+      height: 10px;
+      border-radius: 50%;
+      opacity: 0;
+      background: #fff1b6;
+      box-shadow: 0 0 10px #ffb85e, 0 0 28px #e8754c, 0 0 55px rgba(255,181,94,.82);
+      transform: translateX(-50%);
+      transition: opacity .5s;
+    }
+
+    .is-lit .ember { opacity: 1; animation: emberGlow 2s ease-in-out infinite; }
+
+    .smoke {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      width: 140px;
+      height: 320px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1s;
+      transform: translateX(-50%);
+    }
+
+    .is-lit .smoke { opacity: .72; }
+
+    .smoke-thread {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 32px;
+      height: 250px;
+      border-left: 4px solid rgba(255,255,255,.7);
+      border-radius: 50%;
+      filter: blur(5px);
+      transform-origin: bottom;
+      animation: smokeRise 6.5s ease-in-out infinite;
+    }
+
+    .smoke-thread:nth-child(2) { height: 210px; margin-left: 13px; opacity: .6; animation-delay: -2.2s; animation-duration: 7.8s; }
+    .smoke-thread:nth-child(3) { height: 170px; margin-left: -8px; opacity: .42; animation-delay: -4.6s; animation-duration: 8.4s; }
+
+    @keyframes smokeRise {
+      0% { opacity: 0; transform: translate(0, 18px) scaleX(.8) rotate(2deg); }
+      22% { opacity: .75; }
+      55% { transform: translate(24px, -80px) scaleX(1.3) rotate(-7deg); }
+      100% { opacity: 0; transform: translate(-20px, -175px) scaleX(2.1) rotate(12deg); }
+    }
+
+    @keyframes emberGlow { 50% { transform: translateX(-50%) scale(.65); filter: brightness(1.3); } }
+
+    /* ================================================================
+       02 — DRAW A FORTUNE
+       ================================================================ */
+    .fortune-section {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      align-items: center;
+      padding: 9vh 8vw;
+      color: #ecece7;
+      background:
+        radial-gradient(circle at 78% 36%, rgba(150,207,192,.2), transparent 25%),
+        radial-gradient(circle at 22% 68%, rgba(231,166,196,.12), transparent 25%),
+        #20231f;
+    }
+
+    .fortune-section .section-kicker { color: #aeb2aa; }
+    .fortune-section .section-intro { color: #c2c5bd; }
+    .fortune-section .back-link { color: rgba(255,255,255,.65); }
+    .fortune-section .action-button { color: #f1f1ed; border-color: rgba(255,255,255,.45); }
+    .fortune-section .action-button::before { background: #eef0ea; }
+    .fortune-section .action-button:hover { color: #171916; border-color: #eef0ea; }
+    .fortune-copy { position: relative; z-index: 5; }
+    .fortune-copy .action-button { margin-top: 36px; }
+
+    .fortune-stage {
+      position: relative;
+      display: grid;
+      min-height: 660px;
+      place-items: center;
+    }
+
+    .fortune-aura {
+      position: absolute;
+      width: 78%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(169,226,209,.28), rgba(238,169,201,.08) 44%, transparent 70%);
+      filter: blur(10px);
+    }
+
+    .stick-vessel {
+      position: absolute;
+      left: 8%;
+      bottom: 13%;
+      width: 205px;
+      height: 280px;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 42% 42% 35% 35% / 10% 10% 18% 18%;
+      background: linear-gradient(145deg, rgba(143,226,205,.68), rgba(118,194,201,.44) 50%, rgba(239,161,196,.58));
+      box-shadow: inset 18px 15px 30px rgba(255,255,255,.26), inset -20px -10px 35px rgba(31,70,66,.26), 0 40px 65px rgba(0,0,0,.3);
+      backdrop-filter: blur(8px);
+    }
+
+    .stick-vessel::before {
+      content: "";
+      position: absolute;
+      top: -5%;
+      left: 5%;
+      width: 90%;
+      height: 14%;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, #222c28 0 48%, rgba(164,226,207,.8) 52% 68%, rgba(255,255,255,.4) 70%);
+    }
+
+    .bamboo-stick {
+      position: absolute;
+      bottom: 88%;
+      left: var(--x);
+      width: 6px;
+      height: var(--h);
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(90deg, #9c7044, #e1b77b 45%, #76502d);
+      transform: rotate(var(--r));
+      transform-origin: bottom;
+    }
+
+    .fortune-card {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      width: min(34vw, 390px);
+      min-width: 330px;
+      aspect-ratio: .72;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-left: 30%;
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,.46);
+      border-radius: 190px 190px 18px 18px;
+      color: #26302c;
+      background:
+        radial-gradient(circle at 75% 18%, rgba(255,255,255,.78), transparent 20%),
+        linear-gradient(155deg, rgba(248,211,173,.9), rgba(165,229,211,.88) 49%, rgba(241,166,199,.84));
+      box-shadow: inset 0 0 65px rgba(255,255,255,.4), 0 45px 90px rgba(0,0,0,.36);
+      opacity: .72;
+      transform: rotate(3deg);
+      transition: opacity .5s, transform .7s var(--ease), box-shadow .7s;
+    }
+
+    .fortune-card.revealed {
+      opacity: 1;
+      box-shadow: inset 0 0 65px rgba(255,255,255,.48), 0 55px 110px rgba(0,0,0,.5), 0 0 55px rgba(164,226,207,.16);
+      animation: cardReveal .85s var(--ease) both;
+    }
+
+    @keyframes cardReveal {
+      0% { opacity: 0; transform: translateY(55px) rotate(9deg) scale(.88); }
+      100% { opacity: 1; transform: translateY(0) rotate(3deg) scale(1); }
+    }
+
+    .fortune-card-top { display: flex; justify-content: space-between; font-size: .59rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .fortune-symbol { margin: auto 0 20px; font-family: var(--serif); font-size: clamp(6rem, 10vw, 9.5rem); font-weight: 400; line-height: .8; text-align: center; }
+    .fortune-name { margin: 0; font-family: var(--serif); font-size: clamp(2.1rem, 3.2vw, 3.4rem); font-weight: 400; letter-spacing: -.05em; text-align: center; }
+    .fortune-line { max-width: 250px; margin: 14px auto 0; font-family: var(--serif); font-size: .98rem; font-style: italic; line-height: 1.5; text-align: center; }
+    .meaning-link { display: inline-flex; margin: 25px auto 0; padding-bottom: 4px; border-bottom: 1px solid currentColor; font-size: .58rem; font-weight: 750; letter-spacing: .15em; text-decoration: none; text-transform: uppercase; }
+
+    /* ================================================================
+       03 — READ INTERPRETATION
+       ================================================================ */
+    .meaning-section {
+      display: grid;
+      min-height: 100svh;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 7vw;
+      align-items: center;
+      padding: 9vh 8vw;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.8) 1px, transparent 1px) 0 0 / 12.5vw 100%,
+        radial-gradient(circle at 17% 25%, rgba(237,170,200,.28), transparent 26%),
+        radial-gradient(circle at 78% 65%, rgba(157,220,216,.32), transparent 28%),
+        #ecebe5;
+    }
+
+    .meaning-copy { position: relative; z-index: 4; align-self: start; padding-top: 9vh; }
+    .meaning-copy .section-title { font-size: clamp(3.5rem, 6.7vw, 7rem); }
+
+    .responsible-note {
+      margin: 22px 0 0;
+      color: #777a73;
+      font-family: var(--sans);
+      font-size: .62rem;
+      font-weight: 500;
+      letter-spacing: .11em;
+      line-height: 1.6;
+    }
+
+    .active-meaning {
+      position: relative;
+      margin-top: 42px;
+      padding: 28px 28px 30px;
+      border-top: 1px solid rgba(20,21,19,.45);
+      border-bottom: 1px solid rgba(20,21,19,.18);
+      background: rgba(255,255,255,.3);
+      backdrop-filter: blur(12px);
+    }
+
+    .active-meaning::before {
+      content: attr(data-symbol);
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      color: rgba(20,21,19,.08);
+      font-family: var(--serif);
+      font-size: 6rem;
+      line-height: 1;
+    }
+
+    .meaning-eyebrow { margin: 0 0 12px; color: #73766e; font-size: .59rem; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
+    .active-meaning h3 { position: relative; margin: 0; font-family: var(--serif); font-size: 2.2rem; font-weight: 400; }
+    .active-meaning p { position: relative; margin: 14px 0 0; color: #4e514a; font-family: var(--serif); font-size: 1rem; line-height: 1.7; }
+
+    .meaning-library { position: relative; z-index: 4; width: 100%; }
+    .library-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 18px; color: #64665f; font-size: .59rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .library-heading::after { content: "24 reflections"; color: #90918b; font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: .04em; text-transform: none; }
+
+    .meaning-grid {
+      display: grid;
+      max-height: min(72vh, 680px);
+      overflow-y: auto;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      scrollbar-color: rgba(20,21,19,.3) transparent;
+      scrollbar-width: thin;
+    }
+
+    .meaning-option {
+      position: relative;
+      min-height: 146px;
+      padding: 21px;
+      overflow: hidden;
+      border: 0;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(247,246,241,.3);
+      cursor: pointer;
+      text-align: left;
+      transition: color .4s, background .4s, transform .35s var(--ease);
+    }
+
+    .meaning-option::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0;
+      background: var(--wash);
+      transition: opacity .45s;
+    }
+
+    .meaning-option:hover, .meaning-option.selected { color: #23322e; }
+    .meaning-option:hover::before, .meaning-option.selected::before { opacity: .72; }
+    .meaning-option:active { transform: scale(.98); }
+    .meaning-option:nth-child(4n + 1) { --wash: linear-gradient(145deg, #ccebe2, #a9d7e2); }
+    .meaning-option:nth-child(4n + 2) { --wash: linear-gradient(145deg, #f0d0df, #e1d3f0); }
+    .meaning-option:nth-child(4n + 3) { --wash: linear-gradient(145deg, #eadbbd, #efbcd0); }
+    .meaning-option:nth-child(4n) { --wash: linear-gradient(145deg, #d7e4cb, #b8ded8); }
+    .option-number { color: #777a72; font-size: .55rem; letter-spacing: .18em; }
+    .meaning-option h3 { margin: 24px 0 5px; font-family: var(--serif); font-size: 1.35rem; font-weight: 400; }
+    .meaning-option p { margin: 0; color: #686b64; font-size: .66rem; letter-spacing: .05em; line-height: 1.5; }
+
+    /* ================================================================
+       04 — WOODEN FISH & AMBIENT CHANT
+       ================================================================ */
+    .chanting-section {
+      display: grid;
+      grid-template-columns: .82fr 1.18fr;
+      align-items: center;
+      padding: 9vh 8vw;
+      background:
+        radial-gradient(circle at 73% 30%, rgba(240,170,201,.5), transparent 23%),
+        radial-gradient(circle at 66% 64%, rgba(148,222,207,.62), transparent 34%),
+        linear-gradient(135deg, #e9e5de, #d8dad1 48%, #c2d4d0);
+    }
+
+    .chant-copy { position: relative; z-index: 5; }
+    .sound-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 35px; }
+    .sound-note { max-width: 380px; margin-top: 20px; color: #666961; font-family: var(--serif); font-size: .86rem; font-style: italic; line-height: 1.6; }
+
+    .sound-stage {
+      position: relative;
+      height: min(80vh, 700px);
+      min-height: 540px;
+    }
+
+    .sound-stage::before {
+      content: "";
+      position: absolute;
+      top: 3%;
+      left: 9%;
+      width: 72%;
+      height: 87%;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 48% 48% 25% 25% / 28% 28% 12% 12%;
+      background: linear-gradient(145deg, rgba(255,255,255,.38), rgba(166,223,211,.2), rgba(237,171,202,.24));
+      box-shadow: inset 0 0 70px rgba(255,255,255,.3), 0 45px 90px rgba(64,83,76,.15);
+      backdrop-filter: blur(18px);
+    }
+
+    .sound-rings { position: absolute; inset: 0; pointer-events: none; }
+    .sound-ring {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: 250px;
+      height: 250px;
+      border: 1px solid rgba(44,78,70,.26);
+      border-radius: 50%;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.4);
+    }
+
+    .sound-stage.ringing .sound-ring { animation: soundRing 1.4s var(--ease) both; }
+    .sound-stage.ringing .sound-ring:nth-child(2) { animation-delay: .18s; }
+    .sound-stage.ringing .sound-ring:nth-child(3) { animation-delay: .36s; }
+
+    @keyframes soundRing { 15% { opacity: .55; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2); } }
+
+    .fish-button {
+      position: absolute;
+      top: 49%;
+      left: 50%;
+      z-index: 3;
+      width: min(32vw, 390px);
+      aspect-ratio: 1.38;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      filter: drop-shadow(0 34px 30px rgba(63,54,42,.26));
+      transform: translate(-50%, -50%);
+    }
+
+    .fish-button:hover .wooden-fish { transform: translateY(-5px) rotate(-1deg); filter: brightness(1.06); }
+    .fish-button.tapped .wooden-fish { animation: fishTap .42s var(--ease); }
+
+    @keyframes fishTap { 40% { transform: scale(.93) rotate(2deg); } 75% { transform: scale(1.03) rotate(-1deg); } }
+
+    .wooden-fish {
+      position: absolute;
+      inset: 14% 2% 5%;
+      border: 1px solid rgba(255,255,255,.42);
+      border-radius: 55% 45% 50% 45% / 60% 55% 45% 40%;
+      background:
+        repeating-radial-gradient(ellipse at 30% 45%, transparent 0 16px, rgba(81,49,38,.08) 17px 19px),
+        radial-gradient(circle at 30% 25%, rgba(255,236,187,.7), transparent 18%),
+        linear-gradient(145deg, rgba(235,179,113,.96), rgba(202,104,103,.87) 58%, rgba(139,92,134,.88));
+      box-shadow: inset 22px 18px 34px rgba(255,255,255,.25), inset -25px -20px 38px rgba(91,42,57,.22);
+      transition: transform .35s var(--ease), filter .35s;
+    }
+
+    .wooden-fish::before {
+      content: "";
+      position: absolute;
+      top: 35%;
+      right: -1%;
+      width: 45%;
+      height: 5%;
+      border-radius: 50%;
+      background: #583a3d;
+      box-shadow: 0 3px 0 rgba(255,255,255,.16);
+      transform: rotate(-6deg);
+    }
+
+    .wooden-fish::after {
+      content: "";
+      position: absolute;
+      top: 24%;
+      right: 18%;
+      width: 15px;
+      height: 15px;
+      border: 5px solid #573c3c;
+      border-radius: 50%;
+      background: rgba(255,222,159,.8);
+      box-shadow: 0 0 0 6px rgba(255,255,255,.12);
+    }
+
+    .fish-base {
+      position: absolute;
+      right: 24%;
+      bottom: -2%;
+      width: 42%;
+      height: 12%;
+      border-radius: 50%;
+      background: linear-gradient(#77564c, #4b3d39);
+      box-shadow: 0 13px 20px rgba(54,42,37,.26);
+    }
+
+    .mallet {
+      position: absolute;
+      top: 15%;
+      left: 5%;
+      width: 78%;
+      height: 19px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 20px;
+      background: linear-gradient(90deg, #6d5148, #b17864 58%, #e0a787);
+      box-shadow: 0 12px 22px rgba(60,42,38,.2);
+      transform: rotate(-32deg);
+      transform-origin: right;
+      transition: transform .35s var(--ease);
+    }
+
+    .mallet::before { content: ""; position: absolute; left: -9%; top: -17px; width: 54px; height: 54px; border-radius: 48%; background: linear-gradient(145deg, #926d60, #55443f); }
+    .fish-button:hover .mallet { transform: rotate(-28deg); }
+    .fish-button.tapped .mallet { animation: malletTap .42s var(--ease); }
+    @keyframes malletTap { 45% { transform: rotate(-17deg); } }
+
+    .tap-readout {
+      position: absolute;
+      right: 8%;
+      bottom: 8%;
+      z-index: 4;
+      color: #48544f;
+      text-align: right;
+    }
+
+    .tap-number { display: block; font-family: var(--serif); font-size: 4.5rem; font-style: italic; letter-spacing: -.08em; line-height: .8; }
+    .tap-label { display: block; margin-top: 12px; font-size: .55rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+
+    .ambient-on .sound-stage::before { animation: ambientBreath 6s ease-in-out infinite; }
+    @keyframes ambientBreath { 50% { box-shadow: inset 0 0 90px rgba(255,255,255,.45), 0 45px 120px rgba(87,150,135,.28); } }
+
+    .closing-line {
+      position: absolute;
+      right: 42px;
+      bottom: 28px;
+      color: rgba(34,46,41,.64);
+      font-family: var(--serif);
+      font-size: .72rem;
+      font-style: italic;
+    }
+
+    /* ================================================================
+       RESPONSIVE LAYOUT
+       ================================================================ */
+    @media (max-width: 1000px) {
+      .hero { padding: 25px 30px 30px; }
+      .hero-body { grid-template-columns: 1.25fr .75fr; }
+      .ritual-nav { padding-left: 0; }
+      .ritual-link { min-height: 370px; }
+      .stones { right: -10%; width: 43vw; }
+      .incense-section, .fortune-section, .meaning-section, .chanting-section { padding: 9vh 6vw; }
+      .fortune-card { margin-left: 24%; }
+      .stick-vessel { left: 0; }
+      .meaning-section { gap: 4vw; }
+      .section-title { font-size: clamp(3.4rem, 7.4vw, 6rem); }
+    }
+
+    @media (max-width: 760px) {
+      html { scroll-snap-type: none; }
+      .section { min-height: auto; }
+      .temple-rail {
+        top: auto;
+        right: 50%;
+        bottom: 13px;
+        flex-direction: row;
+        gap: 14px;
+        padding: 8px 14px;
+        transform: translateX(50%);
+      }
+      .rail-mark.active { width: 25px; height: 4px; }
+      .back-link { top: 24px; right: 22px; }
+      .hero { min-height: 100svh; padding: 22px 20px 80px; }
+      .hero-coordinate { display: none; }
+      .hero-body { display: block; min-height: auto; }
+      .stones-zone { position: absolute; inset: 45px -10% auto auto; z-index: 0; width: 70%; min-height: 310px; opacity: .52; }
+      .stone-sun { top: 0; right: -10%; width: 80vw; }
+      .stones { right: 3%; bottom: 0; width: 68vw; height: 300px; }
+      .ritual-nav { grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: none; margin-top: 13vh; padding: 0; }
+      .ritual-link, .ritual-link:last-child { min-height: 205px; justify-content: flex-start; padding: 22px; border: 1px solid rgba(20,21,19,.17); background: rgba(247,246,241,.55); backdrop-filter: blur(9px); }
+      .ritual-nav:hover .ritual-link:not(:hover) { opacity: .6; }
+      .ritual-link:hover { transform: translateY(-4px); }
+      .vertical-copy { display: block; writing-mode: horizontal-tb; }
+      .vertical-copy h2 { font-size: clamp(2.15rem, 10vw, 3.2rem); line-height: .95; }
+      .ritual-link:hover .vertical-copy h2 { transform: scale(.92); transform-origin: left; }
+      .english-label { display: block; margin-top: 13px; }
+      .micro-label { display: none; }
+      .ritual-number { bottom: 15px; left: auto; right: 16px; transform: none; }
+      .nav-visual { right: -20px; bottom: -30px; left: auto; top: auto; width: 125px; height: 160px; transform: scale(.8) rotate(-3deg); }
+      .ritual-link:hover .nav-visual { transform: scale(1) rotate(-3deg); }
+      .ritual-link:hover .visual-fortune, .ritual-link:hover .visual-listen { transform: scale(1) rotate(3deg); }
+      .hero-footnote { bottom: 62px; left: 21px; }
+
+      .incense-section, .fortune-section, .meaning-section, .chanting-section { display: flex; min-height: 100svh; flex-direction: column; gap: 45px; padding: 100px 22px 90px; }
+      .section-title { font-size: clamp(3.8rem, 17vw, 6rem); }
+      .section-title .accent { margin-left: .3em; }
+      .section-intro { margin-top: 24px; }
+      .incense-copy, .fortune-copy, .meaning-copy, .chant-copy { width: 100%; }
+      .incense-stage, .sound-stage { width: 100%; height: 540px; min-height: 0; }
+      .burner { width: min(67vw, 315px); }
+      .fortune-stage { width: 100%; min-height: 590px; }
+      .fortune-card { width: min(76vw, 360px); min-width: 0; margin-left: 12%; }
+      .stick-vessel { left: -8%; width: 155px; height: 225px; }
+      .meaning-copy { padding-top: 0; }
+      .meaning-copy .section-title { font-size: clamp(3.6rem, 16vw, 5.7rem); }
+      .active-meaning { margin-top: 35px; }
+      .meaning-library { width: 100%; }
+      .meaning-grid { max-height: none; overflow-y: visible; grid-template-columns: 1fr; }
+      .meaning-option { min-height: 122px; }
+      .meaning-option h3 { margin-top: 15px; }
+      .fish-button { width: min(78vw, 370px); }
+      .sound-stage::before { left: 2%; width: 96%; }
+      .closing-line { right: 20px; bottom: 60px; }
+    }
+
+    @media (max-width: 450px) {
+      .temple-name { font-size: .78rem; }
+      .temple-sub { letter-spacing: .12em; }
+      .seal { width: 43px; height: 43px; }
+      .ritual-nav { margin-top: 11vh; }
+      .ritual-link { min-height: 190px; padding: 18px; }
+      .vertical-copy h2 { font-size: 2.25rem; }
+      .incense-copy .actions { align-items: flex-start; flex-direction: column; }
+      .action-button { min-width: 170px; }
+      .fortune-card { margin-left: 8%; padding: 22px; }
+      .fortune-symbol { font-size: 6rem; }
+      .sound-controls { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to rituals</a>
+
+  <!-- Compact progress navigation remains visible through the experience. -->
+  <nav class="temple-rail" aria-label="Ritual section navigation">
+    <a class="rail-mark active" href="#temple" aria-label="Temple entrance"><span>Entrance</span></a>
+    <a class="rail-mark" href="#incense" aria-label="Light incense"><span>Incense</span></a>
+    <a class="rail-mark" href="#fortune" aria-label="Draw a fortune"><span>Fortune</span></a>
+    <a class="rail-mark" href="#interpretation" aria-label="Read interpretation"><span>Meaning</span></a>
+    <a class="rail-mark" href="#chanting" aria-label="Tap wooden fish"><span>Listen</span></a>
+  </nav>
+
+  <main id="main-content">
+    <!-- ==============================================================
+         LANDING — four ritual doorways
+         ============================================================== -->
+    <section class="section hero" id="temple" aria-labelledby="temple-title">
+      <header class="hero-header">
+        <div class="temple-id">
+          <div class="seal" aria-hidden="true">TỊNH</div>
+          <div>
+            <div class="temple-name" id="temple-title">Điện Tĩnh Tại</div>
+            <div class="temple-sub">Online Temple · Ritual Space</div>
+          </div>
+        </div>
+        <div class="hero-coordinate">16.07.2026<br>Asia / Saigon<br>Silence is open</div>
+      </header>
+
+      <div class="hero-body">
+        <nav class="ritual-nav" aria-label="Choose a ritual">
+          <a class="ritual-link" href="#incense">
+            <div class="nav-visual visual-incense" aria-hidden="true"><span class="visual-glyph">香</span></div>
+            <div class="vertical-copy">
+              <h2>Thắp<br>Nhang</h2>
+              <span class="english-label">Light Incense</span>
+              <span class="micro-label">đặt xuống · một điều · đang nặng</span>
+            </div>
+            <span class="ritual-number">01</span>
+          </a>
+
+          <a class="ritual-link" href="#fortune">
+            <div class="nav-visual visual-fortune" aria-hidden="true"><span class="visual-glyph">籤</span></div>
+            <div class="vertical-copy">
+              <h2>Xin<br>Quẻ</h2>
+              <span class="english-label">Draw Fortune</span>
+              <span class="micro-label">nhận lấy · một góc nhìn · dịu dàng</span>
+            </div>
+            <span class="ritual-number">02</span>
+          </a>
+
+          <a class="ritual-link" href="#interpretation">
+            <div class="nav-visual visual-meaning" aria-hidden="true"><span class="visual-glyph">解</span></div>
+            <div class="vertical-copy">
+              <h2>Giải<br>Quẻ</h2>
+              <span class="english-label">Read Meaning</span>
+              <span class="micro-label">không tiên đoán · chỉ soi chiếu · nội tâm</span>
+            </div>
+            <span class="ritual-number">03</span>
+          </a>
+
+          <a class="ritual-link" href="#chanting">
+            <div class="nav-visual visual-listen" aria-hidden="true"><span class="visual-glyph">聴</span></div>
+            <div class="vertical-copy">
+              <h2>Gõ<br>Mõ</h2>
+              <span class="english-label">Listen & Return</span>
+              <span class="micro-label">một tiếng · một nhịp thở · trở về</span>
+            </div>
+            <span class="ritual-number">04</span>
+          </a>
+        </nav>
+
+        <div class="stones-zone" aria-hidden="true">
+          <div class="stone-sun"></div>
+          <div class="stones">
+            <span class="stone stone-1"></span>
+            <span class="stone stone-2"></span>
+            <span class="stone stone-3"></span>
+            <span class="stone stone-4"></span>
+            <span class="stone stone-5"></span>
+            <span class="stone stone-6"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-footnote">Choose slowly · Chọn một nghi thức</div>
+    </section>
+
+    <!-- ==============================================================
+         RITUAL 01 — INCENSE
+         ============================================================== -->
+    <section class="section incense-section" id="incense" aria-labelledby="incense-title">
+      <a class="back-link" href="#temple">Back to Temple</a>
+
+      <div class="incense-copy">
+        <p class="section-kicker">Ritual 01 · Hương</p>
+        <h2 class="section-title" id="incense-title">Thắp <span class="accent">Nhang</span></h2>
+        <p class="section-intro">Một đốm sáng nhỏ cho điều chưa thể gọi tên. Light the incense, then leave one worry here.</p>
+        <div class="actions">
+          <button class="action-button" id="light-incense" type="button" aria-pressed="false">Light incense</button>
+        </div>
+        <p class="reflection" id="incense-reflection" aria-live="polite">“Để một điều lo lại đây. Carry only the next breath.”</p>
+      </div>
+
+      <div class="incense-stage" id="incense-stage" aria-label="A translucent incense burner">
+        <div class="sun-column" aria-hidden="true"></div>
+        <div class="burner" aria-hidden="true">
+          <div class="incense-stick">
+            <span class="ember"></span>
+            <div class="smoke">
+              <span class="smoke-thread"></span>
+              <span class="smoke-thread"></span>
+              <span class="smoke-thread"></span>
+            </div>
+          </div>
+          <span class="burner-foot foot-a"></span>
+          <span class="burner-foot foot-b"></span>
+          <div class="burner-bowl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         RITUAL 02 — FORTUNE
+         ============================================================== -->
+    <section class="section fortune-section" id="fortune" aria-labelledby="fortune-title">
+      <a class="back-link" href="#temple">Back to Temple</a>
+
+      <div class="fortune-copy">
+        <p class="section-kicker">Ritual 02 · Quẻ</p>
+        <h2 class="section-title" id="fortune-title">Xin <span class="accent">Quẻ</span></h2>
+        <p class="section-intro">Không phải lời tiên tri—chỉ là một tấm gương nhỏ. Draw a prompt for the moment you are in.</p>
+        <button class="action-button" id="draw-fortune" type="button">Draw a fortune</button>
+      </div>
+
+      <div class="fortune-stage">
+        <div class="fortune-aura" aria-hidden="true"></div>
+        <div class="stick-vessel" aria-hidden="true">
+          <span class="bamboo-stick" style="--x:13%;--h:165px;--r:-8deg"></span>
+          <span class="bamboo-stick" style="--x:26%;--h:190px;--r:-4deg"></span>
+          <span class="bamboo-stick" style="--x:40%;--h:155px;--r:3deg"></span>
+          <span class="bamboo-stick" style="--x:53%;--h:205px;--r:-1deg"></span>
+          <span class="bamboo-stick" style="--x:66%;--h:175px;--r:7deg"></span>
+          <span class="bamboo-stick" style="--x:78%;--h:190px;--r:10deg"></span>
+        </div>
+
+        <article class="fortune-card" id="fortune-card" aria-live="polite">
+          <div class="fortune-card-top"><span id="fortune-number">No. 00</span><span>Reflection card</span></div>
+          <div>
+            <div class="fortune-symbol" id="fortune-symbol" aria-hidden="true">○</div>
+            <h3 class="fortune-name" id="fortune-name">Chưa Rút</h3>
+            <p class="fortune-line" id="fortune-line">Your quiet card is waiting.</p>
+            <a class="meaning-link" id="meaning-link" href="#interpretation">Read the meaning</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         RITUAL 03 — INTERPRETATION
+         ============================================================== -->
+    <section class="section meaning-section" id="interpretation" aria-labelledby="meaning-title">
+      <a class="back-link" href="#temple">Back to Temple</a>
+
+      <div class="meaning-copy">
+        <p class="section-kicker">Ritual 03 · Soi Chiếu</p>
+        <h2 class="section-title" id="meaning-title">Giải <span class="accent">Quẻ</span></h2>
+        <p class="section-intro">Meaning lives in how you meet the words. Choose a reflection, or return to the card you drew.</p>
+        <p class="responsible-note">These cards are reflective prompts, not predictions.</p>
+
+        <article class="active-meaning" id="active-meaning" data-symbol="○" aria-live="polite">
+          <p class="meaning-eyebrow" id="meaning-eyebrow">A general reflection</p>
+          <h3 id="meaning-active-title">Khoảng Trống · Open Space</h3>
+          <p id="meaning-active-copy">Chưa có quẻ nào được rút. This open card invites you to notice what is already present before asking what comes next.</p>
+        </article>
+      </div>
+
+      <div class="meaning-library">
+        <p class="library-heading">Library of meanings</p>
+        <!-- The 24 reflective cards are generated from oracleCards in JavaScript. -->
+        <div class="meaning-grid" id="meaning-grid" aria-label="Reflective oracle card library"></div>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         RITUAL 04 — SOUND
+         ============================================================== -->
+    <section class="section chanting-section" id="chanting" aria-labelledby="chant-title">
+      <a class="back-link" href="#temple">Back to Temple</a>
+
+      <div class="chant-copy">
+        <p class="section-kicker">Ritual 04 · Thanh</p>
+        <h2 class="section-title" id="chant-title">Gõ Mõ <span class="accent">& Nghe</span></h2>
+        <p class="section-intro">Một tiếng cho tâm trí dừng lại. Tap the wooden fish; let the sound complete itself.</p>
+        <div class="sound-controls">
+          <button class="action-button" id="tap-button" type="button">Gõ mõ</button>
+          <button class="action-button" id="ambient-button" type="button" aria-pressed="false">Start ambient</button>
+        </div>
+        <p class="sound-note" id="sound-note" aria-live="polite">Sound begins only when you choose it. Headphones welcome.</p>
+      </div>
+
+      <div class="sound-stage" id="sound-stage">
+        <div class="sound-rings" aria-hidden="true">
+          <span class="sound-ring"></span><span class="sound-ring"></span><span class="sound-ring"></span>
+        </div>
+        <button class="fish-button" id="fish-button" type="button" aria-label="Tap the wooden fish">
+          <span class="mallet" aria-hidden="true"></span>
+          <span class="wooden-fish" aria-hidden="true"></span>
+          <span class="fish-base" aria-hidden="true"></span>
+        </button>
+        <div class="tap-readout" aria-live="polite">
+          <span class="tap-number" id="tap-count">00</span>
+          <span class="tap-label">mindful taps</span>
+        </div>
+      </div>
+
+      <p class="closing-line">May you leave a little lighter · Mong bạn rời đi nhẹ hơn</p>
+    </section>
+  </main>
+
+  <script>
+    /* ================================================================
+       ONLINE TEMPLE — interaction layer
+       No libraries, network, backend, or audio files are required.
+       ================================================================ */
+
+    // --- Incense ritual ------------------------------------------------
+    const incenseButton = document.querySelector('#light-incense');
+    const incenseStage = document.querySelector('#incense-stage');
+    const incenseReflection = document.querySelector('#incense-reflection');
+
+    incenseButton.addEventListener('click', () => {
+      const isLit = incenseStage.classList.toggle('is-lit');
+      incenseButton.setAttribute('aria-pressed', String(isLit));
+      incenseButton.firstChild.textContent = isLit ? 'Incense is lit' : 'Light incense';
+      incenseReflection.classList.toggle('visible', isLit);
+    });
+
+    // --- Fortune ritual ------------------------------------------------
+    // One source of truth keeps every card and its interpretation together.
+    const oracleCards = [
+      {
+        key: 'peace',
+        number: '01',
+        symbol: '安',
+        name: 'Bình An',
+        english: 'Peace',
+        line: 'Still water does not need to prove its depth.',
+        eyebrow: 'Reflection 01 · Softening',
+        copy: 'This card invites you to stop solving everything at once. Bình an không phải là không có sóng; đó là khả năng thở giữa những gợn động.'
+      },
+      {
+        key: 'release',
+        number: '02',
+        symbol: '放',
+        name: 'Buông Bỏ',
+        english: 'Release',
+        line: 'The open hand can finally feel the rain.',
+        eyebrow: 'Reflection 02 · Unclenching',
+        copy: 'This card invites you to notice what has already ended. Buông bỏ không xóa điều đã qua; nó trả lại đôi tay để bạn nâng điều mới.'
+      },
+      {
+        key: 'turn',
+        number: '03',
+        symbol: '轉',
+        name: 'Chuyển Hướng',
+        english: 'Turn',
+        line: 'A small turn can reveal another horizon.',
+        eyebrow: 'Reflection 03 · Reorientation',
+        copy: 'This card invites a small change of angle, not a dramatic escape. Đôi khi con đường mở ra khi ta nhìn sang bên, không phải khi cố bước nhanh hơn.'
+      },
+      {
+        key: 'patience',
+        number: '04',
+        symbol: '忍',
+        name: 'Kiên Nhẫn',
+        english: 'Patience',
+        line: 'Some doors open at the pace of becoming.',
+        eyebrow: 'Reflection 04 · Ripening',
+        copy: 'This card invites you to let timing become part of the work. Kiên nhẫn không phải đứng yên; đó là chăm sóc điều chưa kịp nở.'
+      },
+      {
+        key: 'beginning',
+        number: '05',
+        symbol: '始',
+        name: 'Khởi Đầu',
+        english: 'Beginning',
+        line: 'Begin before certainty has finished speaking.',
+        eyebrow: 'Reflection 05 · First step',
+        copy: 'This card invites one sincere, manageable action. Khởi đầu không cần hoàn hảo; chỉ cần đủ thật để bước chân thứ hai có nơi đáp xuống.'
+      },
+      {
+        key: 'stillness',
+        number: '06',
+        symbol: '靜',
+        name: 'Tĩnh Lặng',
+        english: 'Stillness',
+        line: 'Listen for the answer beneath the answer.',
+        eyebrow: 'Reflection 06 · Listening inward',
+        copy: 'This card invites you to leave a little room around the question. Trong tĩnh lặng, điều quan trọng thường nói bằng giọng rất nhỏ.'
+      },
+      {
+        key: 'clarity',
+        number: '07',
+        symbol: '明',
+        name: 'Sáng Rõ',
+        english: 'Clarity',
+        line: 'Keep only what makes the next step visible.',
+        eyebrow: 'Reflection 07 · Essential light',
+        copy: 'This card invites you to name the one thing that matters now. Sáng rõ không đến từ việc biết tất cả, mà từ việc nhận ra điều cần làm tiếp theo.'
+      },
+      {
+        key: 'return',
+        number: '08',
+        symbol: '歸',
+        name: 'Trở Về',
+        english: 'Return',
+        line: 'What you seek may be the place you left gently.',
+        eyebrow: 'Reflection 08 · Homeward',
+        copy: 'This card invites you back to your own rhythm. Trở về không phải lùi bước; đó là nhớ lại nơi mình có thể bắt đầu một cách nguyên vẹn.'
+      },
+      {
+        key: 'protection',
+        number: '09',
+        symbol: '護',
+        name: 'Che Chở',
+        english: 'Protection',
+        line: 'Not every door needs to be left open.',
+        eyebrow: 'Reflection 09 · Boundary',
+        copy: 'This card invites you to protect your inner weather. Che chở không phải khép lòng; đó là biết điều gì xứng đáng được bước vào.'
+      },
+      {
+        key: 'compassion',
+        number: '10',
+        symbol: '慈',
+        name: 'Từ Bi',
+        english: 'Compassion',
+        line: 'A softer gaze can still see clearly.',
+        eyebrow: 'Reflection 10 · Gentle seeing',
+        copy: 'This card invites you to be firm without becoming harsh. Từ bi bắt đầu từ cách bạn nói chuyện với chính mình khi chưa làm tốt.'
+      },
+      {
+        key: 'balance',
+        number: '11',
+        symbol: '衡',
+        name: 'Cân Bằng',
+        english: 'Balance',
+        line: 'The center is not still; it is constantly adjusting.',
+        eyebrow: 'Reflection 11 · Recalibration',
+        copy: 'This card invites you to adjust the weight you are carrying. Cân bằng không phải chia đều mọi thứ, mà là biết điều gì đang cần ít hơn.'
+      },
+      {
+        key: 'courage',
+        number: '12',
+        symbol: '勇',
+        name: 'Can Đảm',
+        english: 'Courage',
+        line: 'The first honest step is already a lantern.',
+        eyebrow: 'Reflection 12 · Brave step',
+        copy: 'This card invites courage without performance. Can đảm không phải hết sợ; đó là vẫn bước khi nỗi sợ chưa kịp rời đi.'
+      },
+      {
+        key: 'renewal',
+        number: '13',
+        symbol: '新',
+        name: 'Tái Sinh',
+        english: 'Renewal',
+        line: 'What ends may become soil for what begins.',
+        eyebrow: 'Reflection 13 · Renewal',
+        copy: 'This card invites you to let the old form loosen. Tái sinh đôi khi không rực rỡ; nó bắt đầu bằng việc bạn không còn ép mình trở lại như cũ.'
+      },
+      {
+        key: 'threshold',
+        number: '14',
+        symbol: '門',
+        name: 'Ngưỡng Cửa',
+        english: 'Threshold',
+        line: 'Pause before entering; the pause is part of arrival.',
+        eyebrow: 'Reflection 14 · Before crossing',
+        copy: 'This card invites you to respect the moment before change. Ngưỡng cửa không yêu cầu bạn lao qua; nó hỏi bạn có đang bước vào bằng sự tỉnh thức không.'
+      },
+      {
+        key: 'hidden',
+        number: '15',
+        symbol: '隱',
+        name: 'Ẩn Sâu',
+        english: 'Hidden',
+        line: 'Not everything quiet is empty.',
+        eyebrow: 'Reflection 15 · Beneath the surface',
+        copy: 'This card invites patience with what has not revealed itself. Có những điều chưa hiện ra không phải vì chúng mất đi, mà vì chúng còn đang thành hình.'
+      },
+      {
+        key: 'listening',
+        number: '16',
+        symbol: '聽',
+        name: 'Lắng Nghe',
+        english: 'Listening',
+        line: 'Listen before the mind prepares its defense.',
+        eyebrow: 'Reflection 16 · Receiving',
+        copy: 'This card invites you to listen without immediately fixing. Lắng nghe là để một điều được tồn tại trọn vẹn trước khi bạn đặt tên cho nó.'
+      },
+      {
+        key: 'breath',
+        number: '17',
+        symbol: '息',
+        name: 'Hơi Thở',
+        english: 'Breath',
+        line: 'Return to the body; it has been waiting kindly.',
+        eyebrow: 'Reflection 17 · Embodiment',
+        copy: 'This card invites you back to the smallest ritual: one breath. Khi mọi thứ quá lớn, hơi thở là cánh cửa đủ nhỏ để đi qua.'
+      },
+      {
+        key: 'root',
+        number: '18',
+        symbol: '根',
+        name: 'Gốc Rễ',
+        english: 'Root',
+        line: 'Go down before trying to rise.',
+        eyebrow: 'Reflection 18 · Grounding',
+        copy: 'This card invites you to remember what supports you. Gốc rễ không ồn ào, nhưng mọi cành lá đều đang mượn sức từ đó.'
+      },
+      {
+        key: 'water',
+        number: '19',
+        symbol: '水',
+        name: 'Dòng Nước',
+        english: 'Water',
+        line: 'Softness can travel where force cannot.',
+        eyebrow: 'Reflection 19 · Fluidity',
+        copy: 'This card invites you to move with less resistance. Nước không thắng đá bằng sức mạnh; nó thắng bằng sự bền bỉ và khả năng tìm đường.'
+      },
+      {
+        key: 'fire',
+        number: '20',
+        symbol: '火',
+        name: 'Ngọn Lửa',
+        english: 'Fire',
+        line: 'Keep the flame; release the smoke.',
+        eyebrow: 'Reflection 20 · Vital spark',
+        copy: 'This card invites you to protect what still feels alive. Ngọn lửa không cần cháy lớn; chỉ cần còn ấm, nó vẫn có thể dẫn đường.'
+      },
+      {
+        key: 'mountain',
+        number: '21',
+        symbol: '山',
+        name: 'Núi Yên',
+        english: 'Mountain',
+        line: 'Stand without rushing to become elsewhere.',
+        eyebrow: 'Reflection 21 · Steadiness',
+        copy: 'This card invites steadiness. Núi không đứng yên vì không biết đi; nó đứng yên vì hiểu giá trị của việc có mặt.'
+      },
+      {
+        key: 'wind',
+        number: '22',
+        symbol: '風',
+        name: 'Gió Nhẹ',
+        english: 'Wind',
+        line: 'Move around the obstacle without losing direction.',
+        eyebrow: 'Reflection 22 · Gentle movement',
+        copy: 'This card invites flexible movement. Gió nhẹ không phá cửa; nó tìm khe hở, đi qua, rồi để lại một sự thay đổi khó gọi tên.'
+      },
+      {
+        key: 'moon',
+        number: '23',
+        symbol: '月',
+        name: 'Trăng Non',
+        english: 'New Moon',
+        line: 'You are allowed to be incomplete and still luminous.',
+        eyebrow: 'Reflection 23 · Becoming visible',
+        copy: 'This card invites tenderness toward unfinished phases. Trăng non không thiếu sót; nó chỉ đang ở một thời điểm khác của ánh sáng.'
+      },
+      {
+        key: 'seed',
+        number: '24',
+        symbol: '芽',
+        name: 'Mầm Non',
+        english: 'Seedling',
+        line: 'Protect the small beginning; it knows where to grow.',
+        eyebrow: 'Reflection 24 · Quiet growth',
+        copy: 'This card invites you to protect what is new and fragile. Mầm non không cần chứng minh khu rừng; nó chỉ cần được sống qua hôm nay.'
+      }
+    ];
+
+    const fortunes = oracleCards.map(({ key, number, symbol, name, line }) => ({
+      key, number, symbol, name, line
+    }));
+
+    const interpretations = Object.fromEntries(
+      oracleCards.map(({ key, symbol, name, english, eyebrow, copy }) => [
+        key,
+        { symbol, title: `${name} · ${english}`, eyebrow, copy }
+      ])
+    );
+
+    const fortuneButton = document.querySelector('#draw-fortune');
+    const fortuneCard = document.querySelector('#fortune-card');
+    const fortuneNumber = document.querySelector('#fortune-number');
+    const fortuneSymbol = document.querySelector('#fortune-symbol');
+    const fortuneName = document.querySelector('#fortune-name');
+    const fortuneLine = document.querySelector('#fortune-line');
+    let lastFortuneIndex = -1;
+
+    function showFortune(fortune, animate = true) {
+      fortuneNumber.textContent = `No. ${fortune.number}`;
+      fortuneSymbol.textContent = fortune.symbol;
+      fortuneName.textContent = fortune.name;
+      fortuneLine.textContent = fortune.line;
+      if (animate) {
+        fortuneCard.classList.remove('revealed');
+        void fortuneCard.offsetWidth; // restart the subtle reveal animation
+      }
+      fortuneCard.classList.add('revealed');
+      updateMeaning(fortune.key, `Your drawn card · No. ${fortune.number}`);
+
+      try {
+        localStorage.setItem('onlineTempleFortune', JSON.stringify(fortune));
+      } catch (error) {
+        // The ritual still works when browser storage is disabled.
+      }
+    }
+
+    fortuneButton.addEventListener('click', () => {
+      let nextIndex;
+      do {
+        nextIndex = Math.floor(Math.random() * fortunes.length);
+      } while (fortunes.length > 1 && nextIndex === lastFortuneIndex);
+      lastFortuneIndex = nextIndex;
+      showFortune(fortunes[nextIndex]);
+      fortuneButton.firstChild.textContent = 'Draw again';
+    });
+
+    // --- Interpretation library ---------------------------------------
+    const activeMeaning = document.querySelector('#active-meaning');
+    const activeMeaningTitle = document.querySelector('#meaning-active-title');
+    const activeMeaningCopy = document.querySelector('#meaning-active-copy');
+    const activeMeaningEyebrow = document.querySelector('#meaning-eyebrow');
+    const meaningGrid = document.querySelector('#meaning-grid');
+
+    function renderMeaningLibrary() {
+      meaningGrid.innerHTML = oracleCards.map((card) => {
+        const shortLabel = card.eyebrow.split('·')[1]?.trim() || 'Reflection';
+
+        return `
+          <button class="meaning-option" type="button" data-key="${card.key}" aria-pressed="false">
+            <span class="option-number">${card.number} · ${card.symbol}</span>
+            <h3>${card.name}</h3>
+            <p>${card.english} · ${shortLabel}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    renderMeaningLibrary();
+    const meaningOptions = [...document.querySelectorAll('.meaning-option')];
+
+    function updateMeaning(key, customEyebrow) {
+      const meaning = interpretations[key];
+      if (!meaning) return;
+
+      activeMeaning.dataset.symbol = meaning.symbol;
+      activeMeaningTitle.textContent = meaning.title;
+      activeMeaningCopy.textContent = meaning.copy;
+      activeMeaningEyebrow.textContent = customEyebrow || meaning.eyebrow;
+
+      meaningOptions.forEach((option) => {
+        const selected = option.dataset.key === key;
+        option.classList.toggle('selected', selected);
+        option.setAttribute('aria-pressed', String(selected));
+      });
+    }
+
+    meaningOptions.forEach((option) => {
+      option.setAttribute('aria-pressed', 'false');
+      option.addEventListener('click', () => updateMeaning(option.dataset.key));
+    });
+
+    // Restore a previous card on refresh, if one was drawn on this device.
+    try {
+      const savedFortune = JSON.parse(localStorage.getItem('onlineTempleFortune'));
+      const currentFortune = fortunes.find((fortune) => fortune.key === savedFortune?.key);
+      if (currentFortune) {
+        lastFortuneIndex = fortunes.indexOf(currentFortune);
+        showFortune(currentFortune, false);
+      }
+    } catch (error) {
+      // Invalid or unavailable local storage simply leaves the general message.
+    }
+
+    // --- Wooden fish and local ambient sound --------------------------
+    const fishButton = document.querySelector('#fish-button');
+    const tapButton = document.querySelector('#tap-button');
+    const ambientButton = document.querySelector('#ambient-button');
+    const soundStage = document.querySelector('#sound-stage');
+    const tapCountLabel = document.querySelector('#tap-count');
+    const soundNote = document.querySelector('#sound-note');
+
+    // Local audio keeps the ritual natural while allowing the page to work offline.
+    const woodTapAudio = new Audio('asset/audio/gomo.wav');
+    woodTapAudio.preload = 'auto';
+    woodTapAudio.volume = .7;
+
+    const ambientAudio = new Audio('asset/audio/ambient.mp3');
+    ambientAudio.preload = 'metadata';
+    ambientAudio.loop = true;
+    ambientAudio.volume = 0;
+
+    const AMBIENT_VOLUME = .25;
+    const AMBIENT_FADE_DURATION = 1000;
+    const activeTapSounds = new Set();
+
+    let tapCount = 0;
+    let ambientPlaying = false;
+    let ambientStarting = false;
+    let ambientFadeFrame = null;
+    let ambientRequestId = 0;
+    let animationTimer;
+
+    // Clone the short tap so rapid clicks can overlap without cutting each other off.
+    function playWoodTap() {
+      const tapSound = woodTapAudio.cloneNode();
+      tapSound.volume = woodTapAudio.volume;
+      activeTapSounds.add(tapSound);
+
+      const releaseTap = () => activeTapSounds.delete(tapSound);
+      tapSound.addEventListener('ended', releaseTap, { once: true });
+      tapSound.addEventListener('error', releaseTap, { once: true });
+
+      tapSound.play().catch(() => {
+        releaseTap();
+        soundNote.textContent = 'The wooden-fish sound could not be played.';
+      });
+    }
+
+    function performTap() {
+      playWoodTap();
+      tapCount += 1;
+      tapCountLabel.textContent = String(tapCount).padStart(2, '0');
+
+      fishButton.classList.remove('tapped');
+      soundStage.classList.remove('ringing');
+      void fishButton.offsetWidth;
+      fishButton.classList.add('tapped');
+      soundStage.classList.add('ringing');
+
+      clearTimeout(animationTimer);
+      animationTimer = setTimeout(() => {
+        fishButton.classList.remove('tapped');
+        soundStage.classList.remove('ringing');
+      }, 1600);
+    }
+
+    fishButton.addEventListener('click', performTap);
+    tapButton.addEventListener('click', performTap);
+
+    function fadeAmbientTo(targetVolume, onComplete) {
+      if (ambientFadeFrame) cancelAnimationFrame(ambientFadeFrame);
+
+      const startVolume = ambientAudio.volume;
+      const startTime = performance.now();
+
+      function fadeStep(currentTime) {
+        const progress = Math.min((currentTime - startTime) / AMBIENT_FADE_DURATION, 1);
+        ambientAudio.volume = startVolume + (targetVolume - startVolume) * progress;
+
+        if (progress < 1) {
+          ambientFadeFrame = requestAnimationFrame(fadeStep);
+        } else {
+          ambientFadeFrame = null;
+          if (onComplete) onComplete();
+        }
+      }
+
+      ambientFadeFrame = requestAnimationFrame(fadeStep);
+    }
+
+    async function startAmbient() {
+      if (ambientStarting || ambientPlaying) return;
+      const requestId = ++ambientRequestId;
+      ambientStarting = true;
+      ambientAudio.volume = 0;
+
+      try {
+        await ambientAudio.play();
+      } catch (error) {
+        ambientStarting = false;
+        ambientPlaying = false;
+        soundNote.textContent = 'The ambient sound could not be played.';
+        return;
+      }
+
+      if (requestId !== ambientRequestId) return;
+      ambientStarting = false;
+      ambientPlaying = true;
+      document.querySelector('#chanting').classList.add('ambient-on');
+      ambientButton.setAttribute('aria-pressed', 'true');
+      ambientButton.firstChild.textContent = 'Stop ambient';
+      soundNote.textContent = 'The temple ambience is playing. Breathe without matching it.';
+      fadeAmbientTo(AMBIENT_VOLUME);
+    }
+
+    function stopAmbient(immediate = false) {
+      if (!ambientPlaying && !ambientStarting) return;
+      ambientRequestId += 1;
+      ambientStarting = false;
+      ambientPlaying = false;
+      document.querySelector('#chanting').classList.remove('ambient-on');
+      ambientButton.setAttribute('aria-pressed', 'false');
+      ambientButton.firstChild.textContent = 'Start ambient';
+      soundNote.textContent = 'The ambience is fading. Notice the quiet that follows.';
+
+      if (immediate) {
+        if (ambientFadeFrame) cancelAnimationFrame(ambientFadeFrame);
+        ambientFadeFrame = null;
+        ambientAudio.volume = 0;
+        ambientAudio.pause();
+        ambientAudio.currentTime = 0;
+        soundNote.textContent = 'The ambience has stopped.';
+        return;
+      }
+
+      fadeAmbientTo(0, () => {
+        ambientAudio.pause();
+        ambientAudio.currentTime = 0;
+        soundNote.textContent = 'The ambience has faded. Notice the quiet that follows.';
+      });
+    }
+
+    ambientButton.addEventListener('click', () => {
+      if (ambientPlaying || ambientStarting) stopAmbient();
+      else startAmbient();
+    });
+
+    // Stop the ambient track if the page is moved into the background.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && (ambientPlaying || ambientStarting)) stopAmbient(true);
+    });
+
+    // --- Section progress ---------------------------------------------
+    const sections = [...document.querySelectorAll('.section')];
+    const railMarks = [...document.querySelectorAll('.rail-mark')];
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        railMarks.forEach((mark) => {
+          const active = mark.getAttribute('href') === `#${entry.target.id}`;
+          mark.classList.toggle('active', active);
+          if (active) mark.setAttribute('aria-current', 'location');
+          else mark.removeAttribute('aria-current');
+        });
+      });
+    }, { threshold: .52 });
+
+    sections.forEach((section) => sectionObserver.observe(section));
+  </script>
+</body>
+</html>
